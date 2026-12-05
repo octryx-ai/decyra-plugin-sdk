@@ -122,12 +122,11 @@ impl wit::tables::Host for Host {
             .get(&name)
             .ok_or_else(|| failure("unknown-table", format!("no table '{name}'")))?;
         // The same table keeps its handle, however often it is opened.
-        let at = match self.opened.iter().position(|t| Arc::ptr_eq(t, table)) {
-            Some(at) => at,
-            None => {
-                self.opened.push(Arc::clone(table));
-                self.opened.len() - 1
-            }
+        let at = if let Some(at) = self.opened.iter().position(|t| Arc::ptr_eq(t, table)) {
+            at
+        } else {
+            self.opened.push(Arc::clone(table));
+            self.opened.len() - 1
         };
         Ok(u32::try_from(at).unwrap_or(u32::MAX))
     }
