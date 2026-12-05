@@ -11,7 +11,8 @@ interface tables {
     type table = u32;
 
     /// Opens a table; fails with `not-granted` unless the configuration
-    /// grants this plugin `table:<name>`.
+    /// grants this plugin `table:<name>`. The same table always gets the
+    /// same handle, so opening it per call is cheap.
     open: func(name: string) -> result<table, failure>;
     /// The index of a column, if the table has it.
     column: func(table: table, name: string) -> option<u32>;
