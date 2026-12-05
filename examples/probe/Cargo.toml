@@ -1,0 +1,17 @@
+[package]
+name = "probe-plugin"
+description = "Example plugin: one block per capability; the harness tests run it"
+version = "1.0.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+decyra-plugin = { workspace = true }
+
+[lints]
+workspace = true

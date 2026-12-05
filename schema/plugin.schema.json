@@ -1,0 +1,176 @@
+{
+  "$defs": {
+    "BlockSpec": {
+      "additionalProperties": false,
+      "description": "The contract of one block.",
+      "properties": {
+        "doc": {
+          "default": "",
+          "description": "One paragraph for people.",
+          "type": "string"
+        },
+        "inputs": {
+          "default": [],
+          "description": "Inputs, in wire order.",
+          "items": {
+            "$ref": "#/$defs/PortSpec"
+          },
+          "type": "array"
+        },
+        "name": {
+          "description": "Kebab case, unique within the plugin.",
+          "type": "string"
+        },
+        "outputs": {
+          "default": [],
+          "description": "Outputs, in wire order.",
+          "items": {
+            "$ref": "#/$defs/PortSpec"
+          },
+          "type": "array"
+        },
+        "params": {
+          "default": [],
+          "description": "Parameters, in wire order.",
+          "items": {
+            "$ref": "#/$defs/PortSpec"
+          },
+          "type": "array"
+        },
+        "version": {
+          "description": "Semantic version of the block's behaviour.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "Kind": {
+      "description": "The kind of a value.",
+      "oneOf": [
+        {
+          "const": "number",
+          "description": "A number (f64).",
+          "type": "string"
+        },
+        {
+          "const": "text",
+          "description": "A text.",
+          "type": "string"
+        },
+        {
+          "const": "boolean",
+          "description": "A boolean.",
+          "type": "string"
+        },
+        {
+          "const": "list",
+          "description": "Items of any kind.",
+          "type": "string"
+        },
+        {
+          "const": "vector",
+          "description": "Numbers as one block.",
+          "type": "string"
+        },
+        {
+          "const": "record",
+          "description": "Named fields.",
+          "type": "string"
+        },
+        {
+          "const": "any",
+          "description": "Any kind.",
+          "type": "string"
+        }
+      ]
+    },
+    "PortSpec": {
+      "additionalProperties": false,
+      "description": "An input, output or parameter.",
+      "properties": {
+        "doc": {
+          "description": "One line for people.",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind",
+          "description": "Declared kind."
+        },
+        "name": {
+          "description": "Name, unique among the ports of one direction.",
+          "type": "string"
+        },
+        "optional": {
+          "description": "May be absent (inputs, outputs) or left out (parameters).",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "kind"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A plugin manifest.",
+  "properties": {
+    "blocks": {
+      "description": "The blocks, in the order the component describes them.",
+      "items": {
+        "$ref": "#/$defs/BlockSpec"
+      },
+      "type": "array"
+    },
+    "capabilities": {
+      "default": [],
+      "description": "Capability interfaces the component imports: `tables`, `source`,\n`http`, `secret`, `math`. Which tables, sources, targets and secrets\nit may use is granted per pipeline.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "component": {
+      "description": "The component file, relative to the manifest.",
+      "type": "string"
+    },
+    "license": {
+      "description": "SPDX license expression.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "name": {
+      "description": "Kebab case, e.g. `rarity`. Pipelines refer to `name@version`.",
+      "type": "string"
+    },
+    "sha256": {
+      "description": "SHA-256 of the component file, lower-case hex.",
+      "type": "string"
+    },
+    "version": {
+      "description": "Semantic version of the plugin.",
+      "type": "string"
+    },
+    "wit": {
+      "description": "The WIT package and version the component implements, e.g.\n`decyra:plugin@1.0.0`.",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "version",
+    "wit",
+    "component",
+    "sha256",
+    "blocks"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}

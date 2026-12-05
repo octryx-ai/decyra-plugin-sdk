@@ -1,0 +1,44 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/decyra-plugin",
+    "crates/decyra-plugin-manifest",
+    "crates/decyra-plugin-harness",
+    "examples/probe",
+    
+    
+    
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.90"
+license = "Apache-2.0"
+repository = "https://github.com/octryx-ai/decyra-plugin-sdk"
+publish = false
+
+[workspace.dependencies]
+decyra-plugin = { path = "crates/decyra-plugin" }
+decyra-plugin-manifest = { path = "crates/decyra-plugin-manifest" }
+schemars = "1.2.3"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde-saphyr = "2.2.0"
+sha2 = "0.11"
+wasmtime = { version = "48.0.11", default-features = false, features = ["runtime", "cranelift", "component-model", "std"] }
+wit-bindgen = { version = "0.64.0", default-features = false, features = ["macros", "realloc", "std"] }
+
+[workspace.lints.rust]
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

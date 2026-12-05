@@ -1,0 +1,74 @@
+# The probe example plugin against a fake host: one case per capability,
+# plus grants that are missing and inputs that do not fit.
+tables:
+  rates:
+    "7": {p: 0.5, knots: [1.0, 2.0, 4.0]}
+    "8": {p: null}
+sources:
+  profiles:
+    k1: {seen: 3}
+secrets:
+  token: Bearer abc
+http:
+  - method: GET
+    url: https://api.example/v1/ping
+    headers: {authorization: Bearer abc}
+    status: 200
+    body: pong
+grants: [table:rates, source:profiles, secret:token, "http:https://api.example/v1/"]
+cases:
+  - name: echo returns any value and the parameter
+    block: echo
+    inputs: {value: {a: [1, "x", true], b: null}}
+    params: {tag: t1}
+    expect: {value: {a: [1, "x", true], b: null}, tag: t1}
+  - name: a table cell and a rank
+    block: lookup
+    inputs: {key: "7", x: 2.5}
+    params: {table: rates, column: p, knots: knots}
+    expect: {number: 0.5, rank: 2}
+  - name: an empty cell is absent
+    block: lookup
+    inputs: {key: "8"}
+    params: {table: rates, column: p}
+    expect: {number: null, rank: null}
+  - name: a table that is not granted
+    block: lookup
+    inputs: {key: "7"}
+    params: {table: other, column: p}
+    failure: not-granted
+  - name: a missing required input
+    block: lookup
+    params: {table: rates, column: p}
+    failure: invalid-input
+  - name: an input of the wrong kind
+    block: lookup
+    inputs: {key: 7}
+    params: {table: rates, column: p}
+    failure: invalid-input
+  - name: host mathematics
+    block: math
+    inputs: {x: 0.5}
+    expect: {ln: -0.6931471805599453, log1p: 0.4054651081081644, exp: 1.6487212707001282}
+  - name: a source written and read back
+    block: store
+    inputs: {key: k2, record: {seen: 1}}
+    params: {source: profiles}
+    expect: {record: {seen: 1}}
+  - name: a source that is not granted
+    block: store
+    inputs: {key: k1}
+    params: {source: cards}
+    failure: not-granted
+  - name: HTTP with a secret header
+    block: fetch
+    params: {url: https://api.example/v1/ping, token: token}
+    expect: {status: 200, body: pong}
+  - name: HTTP to a target that is not granted
+    block: fetch
+    params: {url: https://evil.example/, token: token}
+    failure: not-granted
+  - name: a secret that is not granted
+    block: fetch
+    params: {url: https://api.example/v1/ping, token: other}
+    failure: not-granted

@@ -1,0 +1,15 @@
+[package]
+name = "decyra-plugin"
+description = "Guest SDK for Decyra plugins: blocks as WebAssembly components (WIT decyra:plugin@1.0.0)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+wit-bindgen = { workspace = true }
+
+[lints]
+workspace = true
