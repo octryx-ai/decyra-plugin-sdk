@@ -121,8 +121,15 @@ impl wit::tables::Host for Host {
             .tables
             .get(&name)
             .ok_or_else(|| failure("unknown-table", format!("no table '{name}'")))?;
-        self.opened.push(Arc::clone(table));
-        Ok(u32::try_from(self.opened.len() - 1).unwrap_or(u32::MAX))
+        // The same table keeps its handle, however often it is opened.
+        let at = match self.opened.iter().position(|t| Arc::ptr_eq(t, table)) {
+            Some(at) => at,
+            None => {
+                self.opened.push(Arc::clone(table));
+                self.opened.len() - 1
+            }
+        };
+        Ok(u32::try_from(at).unwrap_or(u32::MAX))
     }
 
     fn column(&mut self, table: u32, name: String) -> Option<u32> {
