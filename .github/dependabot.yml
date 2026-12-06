@@ -4,6 +4,12 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Stay on the wasmtime 48 long-term-support line (security fixes until
+      # 2028-08), as the Decyra host does; move to the next LTS on purpose.
+      # The plugin contract is the WIT package, not the wasmtime version.
+      - dependency-name: "wasmtime*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
